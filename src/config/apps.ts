@@ -77,7 +77,7 @@ export const APPS: AppConfig[] = [
   {
     id: 'tutor-track',
     name: 'Tutor Track',
-    repo: 'bhaskar18-cmd/Tutor-Track',
+    repo: 'bhaskar18-cmd/Tution-App',
     category: 'Productivity',
     tagline: 'QR attendance, fee tracking & WhatsApp reminders for tuition centers.',
     accent: 'violet',

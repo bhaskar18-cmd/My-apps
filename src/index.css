@@ -416,6 +416,189 @@
 .dl-bubble-6 { left: 78%; width: 4px; height: 4px; animation: bubble-rise-b 3.5s ease-in -1.9s infinite; }
 .dl-bubble-7 { left: 89%; width: 3px; height: 3px; animation: bubble-rise-a 3.9s ease-in -2.6s infinite; }
 
+/* Feedback & Rating: Star pop-scale highlight */
+@keyframes star-pop {
+  0% {
+    transform: scale(0.82);
+  }
+  55% {
+    transform: scale(1.26);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-star-pop {
+  animation: star-pop 260ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Send Feedback button (Option 1): Liquid Morphing Edge Wave & Cyan Plasma Pulse */
+@keyframes liquid-morph-outer {
+  0%, 100% {
+    border-radius: 36px 28px 34px 30px / 28px 34px 26px 32px;
+    transform: scale(1, 1);
+  }
+  33% {
+    border-radius: 26px 38px 28px 36px / 34px 24px 36px 26px;
+    transform: scale(1.018, 1.035);
+  }
+  66% {
+    border-radius: 34px 26px 40px 26px / 24px 36px 28px 34px;
+    transform: scale(1.01, 0.985);
+  }
+}
+
+@keyframes liquid-morph-inner {
+  0%, 100% {
+    border-radius: 28px 36px 26px 34px / 32px 26px 34px 28px;
+  }
+  33% {
+    border-radius: 36px 26px 34px 28px / 26px 34px 24px 34px;
+  }
+  66% {
+    border-radius: 26px 34px 28px 38px / 34px 26px 32px 24px;
+  }
+}
+
+@keyframes liquid-plasma-pulse {
+  0%, 100% {
+    opacity: 0.72;
+    box-shadow:
+      0 0 18px -4px rgba(6, 182, 212, 0.55),
+      0 0 32px -8px rgba(56, 189, 248, 0.4),
+      inset 0 0 12px rgba(6, 182, 212, 0.2);
+  }
+  50% {
+    opacity: 1;
+    box-shadow:
+      0 0 26px -2px rgba(34, 211, 238, 0.85),
+      0 0 42px -6px rgba(56, 189, 248, 0.62),
+      inset 0 0 18px rgba(56, 189, 248, 0.34);
+  }
+}
+
+@keyframes liquid-plasma-sweep {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+.liquid-morph-shell {
+  border-radius: 36px 28px 34px 30px / 28px 34px 26px 32px;
+  animation:
+    liquid-morph-outer 6.8s ease-in-out infinite,
+    liquid-plasma-pulse 3.6s ease-in-out infinite;
+  will-change: transform, border-radius, opacity;
+}
+
+.liquid-morph-core {
+  border-radius: 28px 36px 26px 34px / 32px 26px 34px 28px;
+  animation: liquid-morph-inner 6.8s ease-in-out infinite reverse;
+  will-change: border-radius;
+}
+
+.liquid-morph-halo {
+  border-radius: 26px 38px 28px 36px / 34px 24px 36px 26px;
+  animation: liquid-morph-inner 8.4s ease-in-out infinite;
+  will-change: transform, border-radius, opacity;
+}
+
+.liquid-plasma-conic {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 520px;
+  height: 520px;
+  transform: translate(-50%, -50%);
+  background: conic-gradient(
+    from 0deg,
+    rgba(6, 182, 212, 0.25) 0deg,
+    rgba(56, 189, 248, 0.95) 65deg,
+    rgba(207, 250, 254, 1) 88deg,
+    rgba(6, 182, 212, 0.22) 140deg,
+    rgba(14, 165, 233, 0.78) 235deg,
+    rgba(165, 243, 252, 0.95) 265deg,
+    rgba(6, 182, 212, 0.25) 360deg
+  );
+  animation: liquid-plasma-sweep 5.6s linear infinite;
+  will-change: transform;
+}
+
+/* Normal flight gentle bobbing glide for paper plane inside button */
+@keyframes plane-normal-flight {
+  0%, 100% {
+    transform: translate3d(0px, 0px, 0) rotate(-3deg);
+  }
+  25% {
+    transform: translate3d(1px, -2.5px, 0) rotate(-7deg);
+  }
+  50% {
+    transform: translate3d(0.5px, -0.5px, 0) rotate(-2deg);
+  }
+  75% {
+    transform: translate3d(-0.5px, 2px, 0) rotate(2deg);
+  }
+}
+
+.plane-flight-idle {
+  animation: plane-normal-flight 3.1s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Playful forward thrust on click/tap */
+@keyframes plane-click-thrust {
+  0% {
+    transform: translate3d(0px, 0px, 0) rotate(-3deg) scale(1);
+  }
+  28% {
+    transform: translate3d(-2.5px, 1.5px, 0) rotate(4deg) scale(0.92);
+  }
+  62% {
+    transform: translate3d(8px, -3.5px, 0) rotate(-14deg) scale(1.16);
+  }
+  100% {
+    transform: translate3d(0px, 0px, 0) rotate(-3deg) scale(1);
+  }
+}
+
+.plane-flight-thrust {
+  animation: plane-click-thrust 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+}
+
+/* Fluid cyan ripple flash expanding on button tap/click */
+@keyframes send-ripple-flash {
+  0% {
+    transform: translate(-50%, -50%) scale(0.25);
+    opacity: 0.72;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.8);
+    opacity: 0;
+  }
+}
+
+.send-fluid-ripple {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 110px;
+  height: 110px;
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle,
+    rgba(165, 243, 252, 0.55) 0%,
+    rgba(34, 211, 238, 0.32) 45%,
+    transparent 72%
+  );
+  pointer-events: none;
+  animation: send-ripple-flash 540ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
 /* Hide scrollbars cleanly for horizontal filter strip on mobile */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
@@ -441,7 +624,15 @@
   .coming-soon-wave,
   .dl-wave-track-a,
   .dl-wave-track-b,
-  .dl-bubble {
+  .dl-bubble,
+  .animate-star-pop,
+  .liquid-morph-shell,
+  .liquid-morph-core,
+  .liquid-morph-halo,
+  .liquid-plasma-conic,
+  .plane-flight-idle,
+  .plane-flight-thrust,
+  .send-fluid-ripple {
     animation: none !important;
   }
   .latest-spark,

@@ -10,6 +10,7 @@ import type { AppReleaseState } from './types/release';
 import { fetchLatestRelease, formatCacheAge, formatCount } from './utils/github';
 import { AppCard } from './components/AppCard';
 import { ChangelogModal } from './components/ChangelogModal';
+import { FeedbackCard } from './components/FeedbackCard';
 import { Header } from './components/Header';
 import { UpdateBanner } from './components/UpdateBanner';
 
@@ -421,8 +422,13 @@ export default function App() {
             )}
           </section>
 
-          {/* Collapsible How to Update Safely Banner */}
+          {/* Feedback & Rating Section */}
           <div className="mt-8 sm:mt-10">
+            <FeedbackCard />
+          </div>
+
+          {/* Collapsible How to Update Safely Banner */}
+          <div className="mt-5 sm:mt-6">
             <UpdateBanner />
           </div>
         </main>
