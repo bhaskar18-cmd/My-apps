@@ -59,7 +59,7 @@ export const APPS: AppConfig[] = [
   {
     id: 'rupeepulse',
     name: 'RupeePulse',
-    repo: 'bhaskar18-cmd/RupeePulse',
+    repo: 'bhaskar18-cmd/Expenses-',
     category: 'Finance',
     tagline: 'Offline-first expense tracker, cash denomination counter & daily spending alerts.',
     accent: 'emerald',
@@ -68,7 +68,7 @@ export const APPS: AppConfig[] = [
   {
     id: 'studyboard',
     name: 'StudyBoard',
-    repo: 'bhaskar18-cmd/StudyBoard',
+    repo: 'bhaskar18-cmd/Study-material-',
     category: 'Productivity',
     tagline: 'Real-time collaborative whiteboard with PDF uploads, voice/video & PeerJS sync.',
     accent: 'blue',
