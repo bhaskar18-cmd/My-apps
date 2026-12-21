@@ -1,0 +1,6 @@
+{
+  "name": "Bhaskar's App Hub",
+  "description": "Mobile-first Android APK download hub powered directly by GitHub Releases.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
