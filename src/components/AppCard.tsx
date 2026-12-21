@@ -20,11 +20,18 @@ import { ACCENT_THEMES, AppIconBadge } from './AppIcon';
 interface AppCardProps {
   app: AppConfig;
   state: AppReleaseState;
+  isLatestUpdate?: boolean;
   onOpenChangelog: (app: AppConfig, state: AppReleaseState) => void;
   onRetry: (repo: string) => void;
 }
 
-export function AppCard({ app, state, onOpenChangelog, onRetry }: AppCardProps) {
+export function AppCard({
+  app,
+  state,
+  isLatestUpdate = false,
+  onOpenChangelog,
+  onRetry,
+}: AppCardProps) {
   const theme = ACCENT_THEMES[app.accent];
   const repoUrl = getRepoUrl(app.repo);
   const { status, release } = state;
@@ -37,7 +44,11 @@ export function AppCard({ app, state, onOpenChangelog, onRetry }: AppCardProps) 
 
   return (
     <article
-      className={`group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-white/10 bg-white/5 p-5 sm:p-6 backdrop-blur-xl transition-all duration-200 hover:-translate-y-0.5 hover:bg-white/[0.065] ${theme.cardHoverBorder}`}
+      className={`group relative flex flex-col justify-between overflow-hidden rounded-3xl border bg-white/5 p-5 sm:p-6 backdrop-blur-xl transition-all duration-200 hover:-translate-y-0.5 hover:bg-white/[0.065] ${
+        isLatestUpdate
+          ? 'border-cyan-400/25 shadow-[0_0_32px_-16px_rgba(6,182,212,0.5)]'
+          : 'border-white/10'
+      } ${theme.cardHoverBorder}`}
     >
       {/* Subtle accent corner light */}
       <div
@@ -45,17 +56,17 @@ export function AppCard({ app, state, onOpenChangelog, onRetry }: AppCardProps) 
         aria-hidden="true"
       />
 
-      {/* Top row: Icon + Name + Category + Version */}
-      <div className="relative z-10 flex items-start gap-4">
+      {/* Top row: Icon + Name + Category on left, stacked Latest Update + Version pill on right */}
+      <div className="relative z-10 flex items-start gap-3.5 sm:gap-4">
         <AppIconBadge icon={app.icon} accent={app.accent} />
 
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-start justify-between gap-2">
-            <div className="min-w-0">
+          <div className="flex items-start justify-between gap-2.5">
+            <div className="min-w-0 flex-1 pt-0.5">
               <h2 className="truncate font-display text-lg font-semibold tracking-tight text-white sm:text-xl">
                 {app.name}
               </h2>
-              <div className="mt-0.5 flex items-center gap-2 text-xs text-slate-400">
+              <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-400">
                 <span className="font-medium text-slate-300">{app.category}</span>
                 {isReady && (
                   <>
@@ -74,21 +85,67 @@ export function AppCard({ app, state, onOpenChangelog, onRetry }: AppCardProps) 
               </div>
             </div>
 
-            {/* Version or status label */}
-            {isLoading ? (
-              <div className="h-6 w-16 rounded-full skeleton-shimmer shrink-0" />
-            ) : isReady ? (
-              <span
-                className={`shrink-0 font-mono text-xs font-semibold tabular-nums tracking-tight whitespace-nowrap rounded-lg border border-white/10 bg-white/[0.06] px-2.5 py-1 ${theme.versionText}`}
-                title={`Release ${release.tagName} published ${formatExactDate(release.publishedAt)}`}
-              >
-                {release.tagName}
-              </span>
-            ) : (
-              <span className="shrink-0 text-xs font-medium text-slate-400 whitespace-nowrap rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1">
-                {isComingSoon ? 'Coming Soon' : 'Unavailable'}
-              </span>
-            )}
+            {/* Right column: Latest Update badge stacked directly above version pill */}
+            <div className="flex shrink-0 flex-col items-end gap-1.5">
+              {isLatestUpdate && isReady && (
+                <div className="relative inline-flex items-center justify-center">
+                  {/* Tiny translucent cyan orbiting sparks */}
+                  <span className="latest-spark latest-spark-1" aria-hidden="true" />
+                  <span className="latest-spark latest-spark-2" aria-hidden="true" />
+                  <span className="latest-spark latest-spark-3" aria-hidden="true" />
+
+                  {/* Rotating cyan conic-gradient border sweep pill */}
+                  <div className="relative inline-flex overflow-hidden rounded-full bg-cyan-400/20 p-[1.5px] shadow-[0_0_16px_-3px_rgba(6,182,212,0.55)]">
+                    <span className="latest-badge-border" aria-hidden="true" />
+                    <span className="relative z-10 inline-flex items-center rounded-full bg-[#091222]/95 px-2.5 py-[3px] text-[10px] font-semibold tracking-wide text-cyan-200 whitespace-nowrap leading-none">
+                      Latest Update
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              {isLoading ? (
+                <div className="h-6 w-16 rounded-lg skeleton-shimmer shrink-0" />
+              ) : isReady ? (
+                <span
+                  className={`relative shrink-0 inline-flex items-center overflow-hidden font-mono text-xs font-semibold tabular-nums tracking-tight whitespace-nowrap rounded-lg border border-cyan-400/20 bg-white/[0.045] px-2.5 py-1 ${theme.versionText}`}
+                  title={`Release ${release.tagName} published ${formatExactDate(release.publishedAt)}`}
+                >
+                  {/* Liquid fluid wave clipped inside lower half behind version text */}
+                  <span
+                    className="pointer-events-none absolute inset-x-0 bottom-0 h-[72%] overflow-hidden"
+                    aria-hidden="true"
+                  >
+                    <svg
+                      className="version-wave-track-a absolute bottom-0 left-0 text-cyan-400/25"
+                      viewBox="0 0 200 24"
+                      preserveAspectRatio="none"
+                      fill="currentColor"
+                    >
+                      <path d="M0,12 C25,4 25,20 50,12 C75,4 75,20 100,12 C125,4 125,20 150,12 C175,4 175,20 200,12 L200,24 L0,24 Z" />
+                    </svg>
+                    <svg
+                      className="version-wave-track-b absolute bottom-0 left-0 text-sky-300/18"
+                      viewBox="0 0 200 24"
+                      preserveAspectRatio="none"
+                      fill="currentColor"
+                    >
+                      <path d="M0,14 C25,20 25,6 50,14 C75,20 75,6 100,14 C125,20 125,6 150,14 C175,20 175,6 200,14 L200,24 L0,24 Z" />
+                    </svg>
+                  </span>
+                  <span className="relative z-10">{release.tagName}</span>
+                </span>
+              ) : isComingSoon ? (
+                <span className="relative shrink-0 inline-flex items-center overflow-hidden rounded-lg border border-cyan-400/15 bg-slate-900/60 px-2.5 py-1 text-xs font-medium text-slate-200 whitespace-nowrap">
+                  <span className="coming-soon-wave pointer-events-none" aria-hidden="true" />
+                  <span className="relative z-10">Coming Soon</span>
+                </span>
+              ) : (
+                <span className="shrink-0 text-xs font-medium text-slate-400 whitespace-nowrap rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1">
+                  Unavailable
+                </span>
+              )}
+            </div>
           </div>
         </div>
       </div>
@@ -193,10 +250,65 @@ export function AppCard({ app, state, onOpenChangelog, onRetry }: AppCardProps) 
                 href={release.asset.downloadUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition-all duration-150 active:scale-[0.98] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#070b14] ${theme.ctaButton}`}
+                className="group/dl relative inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 overflow-hidden rounded-xl border border-cyan-400/45 bg-cyan-950/25 px-4 text-sm font-semibold text-white backdrop-blur-md shadow-[0_0_24px_-8px_rgba(6,182,212,0.55),inset_0_1px_0_rgba(255,255,255,0.16)] transition-all duration-200 hover:border-cyan-300/75 hover:shadow-[0_0_30px_-6px_rgba(56,189,248,0.75),inset_0_1px_0_rgba(255,255,255,0.28)] active:scale-[0.98] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#070b14]"
               >
-                <Download className="h-4 w-4 shrink-0" strokeWidth={2.25} aria-hidden="true" />
-                <span>
+                {/* Top frosted-glass specular rim */}
+                <span
+                  className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-cyan-200/50 to-transparent"
+                  aria-hidden="true"
+                />
+
+                {/* Translucent cyan liquid wave fill in lower ~60% */}
+                <span
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-[66%] overflow-hidden transition-transform duration-300 ease-out group-hover/dl:-translate-y-0.5"
+                  aria-hidden="true"
+                >
+                  <svg
+                    className="dl-wave-track-b absolute bottom-0 left-0 text-cyan-500/38"
+                    viewBox="0 0 240 40"
+                    preserveAspectRatio="none"
+                    fill="currentColor"
+                  >
+                    <path d="M0,14 C30,24 30,4 60,14 C90,24 90,4 120,14 C150,24 150,4 180,14 C210,24 210,4 240,14 L240,40 L0,40 Z" />
+                  </svg>
+                  <svg
+                    className="dl-wave-track-a absolute bottom-0 left-0"
+                    viewBox="0 0 240 40"
+                    preserveAspectRatio="none"
+                  >
+                    <path
+                      d="M0,15 C30,5 30,25 60,15 C90,5 90,25 120,15 C150,5 150,25 180,15 C210,5 210,25 240,15 L240,40 L0,40 Z"
+                      fill="rgba(34, 211, 238, 0.44)"
+                    />
+                    <path
+                      d="M0,15 C30,5 30,25 60,15 C90,5 90,25 120,15 C150,5 150,25 180,15 C210,5 210,25 240,15"
+                      fill="none"
+                      stroke="rgba(207, 250, 254, 0.42)"
+                      strokeWidth="1.2"
+                    />
+                  </svg>
+                  {/* Subtle depth gradient at bottom edge */}
+                  <span className="absolute inset-x-0 bottom-0 h-3.5 bg-gradient-to-t from-sky-500/35 to-transparent" />
+                </span>
+
+                {/* Rising micro-bubbles floating into the transparent upper glass */}
+                <span className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+                  <span className="dl-bubble dl-bubble-1" />
+                  <span className="dl-bubble dl-bubble-2" />
+                  <span className="dl-bubble dl-bubble-3" />
+                  <span className="dl-bubble dl-bubble-4" />
+                  <span className="dl-bubble dl-bubble-5" />
+                  <span className="dl-bubble dl-bubble-6" />
+                  <span className="dl-bubble dl-bubble-7" />
+                </span>
+
+                {/* High-contrast icon & label centered above animation layers */}
+                <Download
+                  className="relative z-10 h-4 w-4 shrink-0 text-cyan-50 drop-shadow-[0_1px_4px_rgba(4,16,32,0.85)] transition-transform duration-200 group-hover/dl:translate-y-0.5"
+                  strokeWidth={2.25}
+                  aria-hidden="true"
+                />
+                <span className="relative z-10 drop-shadow-[0_1px_4px_rgba(4,16,32,0.85)]">
                   {release.asset.extension === 'APK' ? 'Download APK' : 'Download ZIP'}
                 </span>
               </a>

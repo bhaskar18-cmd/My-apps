@@ -167,21 +167,59 @@ export default function App() {
     return counts;
   }, []);
 
+  // Helper to extract valid epoch ms from a live GitHub release
+  const getReleaseTimestamp = useCallback((state: AppReleaseState | undefined): number | null => {
+    if (!state || state.status !== 'ready' || !state.release?.publishedAt) {
+      return null;
+    }
+    const ts = Date.parse(state.release.publishedAt);
+    return Number.isFinite(ts) ? ts : null;
+  }, []);
+
+  // Identify the single app with the newest published_at across all live releases
+  const latestUpdatedRepo = useMemo(() => {
+    let newestRepo: string | null = null;
+    let newestTs = -Infinity;
+
+    for (const app of APPS) {
+      const ts = getReleaseTimestamp(releases[app.repo]);
+      if (ts !== null && ts > newestTs) {
+        newestTs = ts;
+        newestRepo = app.repo;
+      }
+    }
+
+    return newestRepo;
+  }, [releases, getReleaseTimestamp]);
+
   const filteredApps = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return APPS.filter((app) => {
-      const matchesCategory =
-        selectedCategory === 'All' || app.category === selectedCategory;
-      if (!matchesCategory) return false;
-      if (!q) return true;
-      return (
-        app.name.toLowerCase().includes(q) ||
-        app.tagline.toLowerCase().includes(q) ||
-        app.category.toLowerCase().includes(q) ||
-        app.repo.toLowerCase().includes(q)
-      );
-    });
-  }, [selectedCategory, searchQuery]);
+    return APPS.map((app, index) => ({ app, index }))
+      .filter(({ app }) => {
+        const matchesCategory =
+          selectedCategory === 'All' || app.category === selectedCategory;
+        if (!matchesCategory) return false;
+        if (!q) return true;
+        return (
+          app.name.toLowerCase().includes(q) ||
+          app.tagline.toLowerCase().includes(q) ||
+          app.category.toLowerCase().includes(q) ||
+          app.repo.toLowerCase().includes(q)
+        );
+      })
+      .sort((a, b) => {
+        const aTs = getReleaseTimestamp(releases[a.app.repo]);
+        const bTs = getReleaseTimestamp(releases[b.app.repo]);
+
+        if (aTs !== null && bTs !== null) {
+          return bTs !== aTs ? bTs - aTs : a.index - b.index;
+        }
+        if (aTs !== null) return -1;
+        if (bTs !== null) return 1;
+        return a.index - b.index;
+      })
+      .map(({ app }) => app);
+  }, [selectedCategory, searchQuery, releases, getReleaseTimestamp]);
 
   const handleOpenChangelog = useCallback((app: AppConfig, state: AppReleaseState) => {
     setActiveChangelog({ app, state });
@@ -345,6 +383,7 @@ export default function App() {
                   <AppCard
                     key={app.id}
                     app={app}
+                    isLatestUpdate={app.repo === latestUpdatedRepo}
                     state={
                       releases[app.repo] ?? {
                         status: 'loading',
